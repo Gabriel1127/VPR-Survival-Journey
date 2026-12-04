@@ -1,0 +1,38 @@
+name: Compilar VPR Survival Journey
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Extrair projeto
+        run: |
+          unzip -o VPR_SurvivalJourney_26.3_Beta1.zip
+          ls -la
+
+      - name: Configurar Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.3'
+
+      - name: Compilar mod
+        run: gradle build --stacktrace
+
+      - name: Disponibilizar JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: VPR-SurvivalJourney-26.3
+          path: build/libs/*.jar
+          if-no-files-found: error
